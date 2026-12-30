@@ -1,14 +1,14 @@
 # games.nck.cz
 
-Bodovací tabulky pro deskové hry s vyhlášením vítěze. Statický web bez sestavení, závislostí a databáze, kořen webu je kořen repozitáře.
+Bodovací tabulky pro deskové hry s vyhlášením vítěze. Statický web bez sestavení a databáze (wrangler v `package.json` slouží jen k náhledu a nasazení), kořen webu je kořen repozitáře.
 
 ## Spuštění
 
-V kořeni spusťte `npx wrangler dev` a otevřete http://127.0.0.1:7130/ (stejně jako na Cloudflare). Bez Node stačí `python -m http.server 7130 --bind 127.0.0.1`, jen nebudou fungovat adresy jako `/wyrmspan`. Port 7130 je pevný z registru portů, nepoužívejte výchozí 8080.
+V kořeni spusťte `npm ci` a `npm run dev`, pak otevřete http://127.0.0.1:7130/ (stejně jako na Cloudflare). Bez Node stačí `python -m http.server 7130 --bind 127.0.0.1`, jen nebudou fungovat adresy jako `/wyrmspan`. Port 7130 je pevný z registru portů, nepoužívejte výchozí 8080.
 
 ## Nasazení
 
-Web běží na https://games.nck.cz jako Cloudflare Worker `games` (jen statické soubory). Push do `master` ho nasadí přes Cloudflare Workers Builds podle `wrangler.jsonc`, ručně jde totéž příkazem `npx wrangler deploy`. Co se nenahrává (README, LICENSE, `.git`…), určuje `.assetsignore`, nový soubor mimo web tam proto přidejte.
+Web běží na https://games.nck.cz jako Cloudflare Worker `games` (jen statické soubory). Push do `master` ho nasadí přes Cloudflare Workers Builds podle `wrangler.jsonc`, ručně jde totéž příkazem `npm run deploy`. Verze wrangleru je v `package.json` pevná, aby nasazení dopadlo vždy stejně. Co se nenahrává (README, LICENSE, `.git`…), určuje `.assetsignore`, nový soubor mimo web tam proto přidejte.
 
 Doména je napojená **routou** `games.nck.cz/*`, ne vlastní doménou. Všechny adresy `*.nck.cz` sdílí jeden certifikát a `"custom_domain": true` by v Chromu rozbilo ostatní weby na nck.cz (podrobnosti v repu nck, `docs/operations.md`).
 
