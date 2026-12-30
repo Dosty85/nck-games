@@ -1,0 +1,15 @@
+/* Záložky, pravidla a FAQ */
+.tabs { display: flex; gap: 6px; margin-bottom: 10px }
+.tabs a { flex: 1; display: grid; place-content: center; min-height: 46px; padding: 0 6px; border: 1px solid var(--rule-strong); border-radius: 10px; background: var(--surface); color: var(--ink); font-weight: 650; text-decoration: none }
+.tabs a[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--on-accent) }
+.themed .title { height: 150px }
+#info { background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; padding: 18px 16px 20px }
+#info > p { color: var(--muted); max-width: 65ch }
+#info h2 { font-size: 1.25rem; margin: 1.5rem 0 .4rem }
+#info ul { margin: 0; padding-left: 1.15rem; max-width: 65ch } #info li { margin: .3rem 0 }
+#info ul.links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 20px } .links li { margin: 0 !important } .links a { display: inline-flex; align-items: center; min-height: 44px }
+#info details { border-top: 1px solid var(--rule) } #info p + details { margin-top: 1rem; border-top: 0 }
+#info summary { padding: 13px 0; font-weight: 650; cursor: pointer }
+#info details p { margin: 0 0 .7rem; max-width: 65ch }
+#info .src { display: inline-block; margin-bottom: 14px; padding: 5px 11px; border: 1px solid var(--rule-strong); border-radius: 999px; font-size: .88rem; color: var(--ink) }
+@media (min-width: 700px) { .themed .title { height: 190px } #info { padding: 22px 26px 26px } }
