@@ -17,7 +17,7 @@ const newPlayer = ps => ({ name: '', v: {}, a: freeFace(ps) });
 const load = g => {
   let s = cache[g.id] || read(g.id) || read(g.old);
   if (!s) { s = { players: [] }; while (s.players.length < g.start) s.players.push(newPlayer(s.players)); }
-  s.players.forEach(p => { p.a ??= freeFace(s.players); });
+  s.players.forEach(p => { if (!HEADS[p.a]) p.a = freeFace(s.players); }); // i barvy, které už nejsou v nabídce
   return cache[g.id] = s;
 };
 const save = () => { cache[game.id] = st; write(game.id, st); };
@@ -65,16 +65,17 @@ function grab(pic, i) {
 }
 document.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, { passive: false }); // při tažení nerolovat
 
-/* Barva draka: kruh všech draků kolem toho vybraného. Pořadí je pořád stejné, obsazení jsou šediví. */
+/* Barva draka: kruh všech draků kolem toho vybraného. Pořadí je pořád stejné, obsazení jsou šediví
+   a klepnutí na ně barvy obou hráčů prohodí (při plném počtu hráčů žádná volná barva nezbývá). */
 const ring = $('ring');
 const hop = pic => { if (!calm) pic.firstChild.animate?.([{ transform: 'scale(.4) rotate(-20deg)' }, { transform: 'scale(1.15) rotate(8deg)' }, { transform: 'none' }], 350); };
 let pickFace = null;
 function openRing(pic, p) {
   const b = pic.getBoundingClientRect(), root = document.documentElement;
-  pickFace = n => { p.a = n; pic.innerHTML = face(n); hop(pic); update(); };
+  pickFace = n => { const j = st.players.findIndex(q => q !== p && q.a === n); if (j >= 0) { st.players[j].a = p.a; $('face-' + j).innerHTML = face(p.a); hop($('face-' + j)); } p.a = n; pic.innerHTML = face(n); hop(pic); update(); };
   ring.replaceChildren(el('div', { innerHTML: face(p.a) }), ...HEADS.map((h, n) => {
-    const o = el('button', { type: 'button', value: n, disabled: n !== p.a && st.players.some(q => q.a === n), innerHTML: face(n) }), turn = n / HEADS.length * 2 * Math.PI;
-    o.setAttribute('aria-label', t('dragon', n + 1)); o.setAttribute('aria-pressed', n === p.a);
+    const j = st.players.findIndex(q => q !== p && q.a === n), o = el('button', { type: 'button', value: n, className: j < 0 ? '' : 'taken', innerHTML: face(n) }), turn = n / HEADS.length * 2 * Math.PI;
+    o.title = t('dragon', n) + (j < 0 ? '' : ', ' + t('swap', nameOf(j))); o.setAttribute('aria-label', o.title); o.setAttribute('aria-pressed', n === p.a);
     o.style.cssText = `--x:${Math.sin(turn).toFixed(3)};--y:${(-Math.cos(turn)).toFixed(3)};--n:${n}`; return o;
   }));
   ring.showModal();
@@ -83,8 +84,8 @@ function openRing(pic, p) {
   ring.style.left = inside(b.left + b.width / 2, root.clientWidth) + 'px'; ring.style.top = inside(b.top + b.height / 2, root.clientHeight) + 'px';
   ring.querySelector('[aria-pressed=true]').focus();
 }
-ring.onclick = e => { const b = e.target.closest('button'); if (b?.disabled) return; ring.close(); if (b) pickFace(+b.value); };
-ring.onkeydown = e => { const d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key]; if (!d) return; e.preventDefault(); const free = [...ring.querySelectorAll('button:enabled')]; free[(free.indexOf(document.activeElement) + d + free.length) % free.length].focus(); };
+ring.onclick = e => { const b = e.target.closest('button'); ring.close(); if (b) pickFace(+b.value); };
+ring.onkeydown = e => { const d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key]; if (!d) return; e.preventDefault(); const free = [...ring.querySelectorAll('button')]; free[(free.indexOf(document.activeElement) + d + free.length) % free.length].focus(); };
 addEventListener('resize', () => ring.open && ring.close());
 
 /* Počet hráčů: plus přidá dalšího s první volnou barvou. Mínus ubere posledního, kdo nemá jméno ani body.

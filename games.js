@@ -10,8 +10,9 @@ const dragonScene = () => `<svg viewBox="0 0 400 270" preserveAspectRatio="xMidY
 <path fill="#0b2a31" d="M-900 246l200-30 200 24 200-30 200 22c60-30 90-34 140-20 50-16 100-20 150 0 60-16 110-10 160 14l200-30 200 34 200-30 250 30v60H-900z"/>
 ${[[92, '#d6473c', '#7c1f22'], [190, '#f5c65a', '#8f5d12'], [288, '#a985e0', '#4a3378']].map(([x, a, b]) => `<path fill="${b}" d="M${x - 22} 270c-2-28 8-42 22-42s24 14 22 42z"/><path fill="${a}" d="M${x - 14} 270c-1-20 5-30 14-30s15 10 14 30z"/>`).join('')}
 <g transform="translate(168 62) scale(.86) rotate(-6 120 70)">${flyer('#0d333b', '#17505a', '#2a6d6f')}</g></svg>`;
-/* Hlava draka: [tělo, tmavá, čumák, typ rohů] */
-const HEADS = [['#d9483b','#9c2a27','#f39a7c',0],['#3f9c8f','#22665f','#a5dccb',1],['#8f6bd0','#5b3f95','#cdb8f0',2],['#e8a92c','#a8700f','#fbe09a',3],['#3f7fc4','#24528a','#a9d0f2',4],['#7d9a35','#50661c','#d3e39a',0],['#d96a9b','#983c68','#f8c1d8',1],['#64727a','#3c474e','#c3cfd5',2]];
+/* Hlava draka: [tělo, tmavá, čumák, typ rohů]. Pět barev hráčů jako ve hře: červená, zelená, fialová, žlutá, modrá.
+   Hra pro víc než 5 hráčů potřebuje přidat další a jejich názvy v i18n.js (dragon). */
+const HEADS = [['#d9483b','#9c2a27','#f39a7c',0],['#4f9f48','#2b6a30','#c3e6ae',1],['#8f6bd0','#5b3f95','#cdb8f0',2],['#e8a92c','#a8700f','#fbe09a',3],['#3f7fc4','#24528a','#a9d0f2',4]];
 const HORN = ['<path d="M34 26C24 20 20 10 26 1c4 9 12 13 20 19z"/>', '<path d="M34 26L28 0l17 19z"/>', '<path d="M36 26C30 18 22 16 14 6c6 2 10 3 13 4L25-1c8 7 14 12 20 20z"/>', '<path d="M33 27C20 26 11 17 13 6c8 8 18 7 30 13z"/>', '<path d="M30 32L20 14l14 10-1-18 9 14 4 2z"/>'];
 const both = s => s + `<g transform="matrix(-1 0 0 1 100 0)">${s}</g>`;
 const face = n => { const [c, d, l, h] = HEADS[n % HEADS.length]; return `<svg class="face" viewBox="0 -3 100 100" aria-hidden="true"><g fill="${d}">${both('<path d="M26 58C10 56 2 44 1 26c6 5 10 7 15 8l-1-12c9 6 14 12 17 22z"/>')}</g><g fill="#f4e6c3">${both(HORN[h])}</g>
