@@ -59,7 +59,7 @@ thead .face { display: block; width: 100%; min-height: 46px; padding: 0; border:
 #ring { inset: auto; width: 222px; height: 222px; margin: -111px 0 0 -111px; padding: 0; overflow: visible; border: 1px solid var(--rule-strong); border-radius: 50%; background: var(--surface); color: var(--ink); box-shadow: 0 12px 40px #0008; animation: pop .22s ease-out } #ring::backdrop { background: #04161ab3 }
 #ring svg { width: 100%; pointer-events: none } #ring > * { position: absolute; inset: 0; margin: auto } #ring div { width: 74px; height: 74px }
 #ring button { width: 54px; height: 54px; min-height: 0; padding: 3px; border: 2px solid transparent; border-radius: 50%; background: none; translate: calc(var(--x) * 76px) calc(var(--y) * 76px); animation: fan .3s calc(var(--n) * 18ms) cubic-bezier(.2,1.4,.4,1) backwards }
-#ring button:hover { background: var(--field) } #ring button[aria-pressed=true] { border-color: var(--accent); background: var(--field) } #ring .taken { opacity: .4; filter: grayscale(1) } #ring .taken:is(:hover, :focus-visible) { opacity: .8 }
+#ring button:hover { background: var(--field) } #ring button[aria-pressed=true] { border-color: var(--accent); background: var(--field) } #ring .taken svg { opacity: .55; filter: saturate(1.25); scale: .82 } #ring .taken:is(:hover, :focus-visible) svg { opacity: .85 }
 @keyframes fan { from { translate: 0 0; scale: .3; opacity: 0 } }
 td output { display: block; font-size: 13px; line-height: 1.3; color: var(--muted) } td output.calc { font-size: 1.05rem; font-weight: 650; color: var(--ink) }
 tfoot th, tfoot td { font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; padding-block: 12px; border-top: 1px solid var(--rule-strong) } tfoot tr > :first-child { font-size: 1.05rem }

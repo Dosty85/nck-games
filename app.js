@@ -65,7 +65,7 @@ function grab(pic, i) {
 }
 document.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, { passive: false }); // při tažení nerolovat
 
-/* Barva draka: kruh všech draků kolem toho vybraného. Pořadí je pořád stejné, obsazení jsou šediví
+/* Barva draka: kruh všech draků kolem toho vybraného. Pořadí je pořád stejné, obsazení jsou menší a vybledlí
    a klepnutí na ně barvy obou hráčů prohodí (při plném počtu hráčů žádná volná barva nezbývá). */
 const ring = $('ring');
 const hop = pic => { if (!calm) pic.firstChild.animate?.([{ transform: 'scale(.4) rotate(-20deg)' }, { transform: 'scale(1.15) rotate(8deg)' }, { transform: 'none' }], 350); };
