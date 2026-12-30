@@ -43,9 +43,13 @@ input[inputmode], thead input { font: inherit; width: 100%; height: 44px; text-a
 thead input:focus { font-size: 16px !important }
 thead input { font-weight: 650; font-size: 16px; padding: 0 !important; background: transparent; border-color: transparent; border-bottom-color: var(--rule-strong); border-radius: 0; text-overflow: ellipsis }
 thead input::placeholder { color: var(--muted) } input[inputmode]::placeholder { color: var(--muted); opacity: .55 }
-/* Hráči: kolečko vlevo, plus vpravo, mínus na drakovi */
-.who { display: flex; justify-content: space-between; padding: 8px 8px 0 } .who button { width: 44px; padding: 0; display: grid; place-content: center; border-radius: 50%; background: none; color: var(--accent) } .who button.main { background: var(--accent); color: var(--on-accent) }
-.who svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round }
+/* Počet hráčů vedle draků, mínus na drakovi jen při vybírání */
+thead td { vertical-align: bottom; padding-top: 12px } thead tr > td:first-child { padding-left: 5px }
+.stepper { display: flex; align-items: center; max-width: 132px; height: 44px; margin-bottom: 5px; border: 1px solid var(--rule-strong); border-radius: 22px; background: var(--field) } .stepper.editing { border-color: var(--accent); background: var(--accent) }
+.stepper button { flex: 1 0 34px; height: 42px; min-height: 0; padding: 0; display: flex; align-items: center; justify-content: center; gap: 5px; border: 0; border-radius: 21px; background: none; color: var(--accent); font-size: .92rem } .stepper.editing button { color: var(--on-accent) } .stepper button:disabled { opacity: .3 }
+.stepper button:focus-visible { outline-offset: -4px } .stepper.editing button:focus-visible { outline-color: var(--on-accent) }
+.stepper output { font-size: 1.05rem; color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums } .stepper svg, .people svg { flex: none; width: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round }
+.people { display: flex; align-items: center; gap: 6px } .people svg { stroke-width: 2; color: var(--accent) }
 .head { position: relative; width: min(100%, 54px); margin: auto }
 .minus { position: absolute; z-index: 1; top: -4px; right: -5px; width: 24px; min-height: 24px; height: 24px; padding: 0; border: 2px solid var(--surface); border-radius: 50%; background: #e0352b; animation: pop .25s cubic-bezier(.2,1.6,.4,1) }
 .minus:hover { background: #c3241b; border-color: var(--surface) } .minus::before { content: ""; position: absolute; inset: 0; margin: auto; width: 10px; height: 2.5px; border-radius: 2px; background: #fff } .minus::after { content: ""; position: absolute; inset: -12px -6px -10px -12px }

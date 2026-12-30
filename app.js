@@ -67,10 +67,11 @@ document.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, {
 
 /* Barva draka: kruh všech draků kolem toho vybraného. Pořadí je pořád stejné, obsazení jsou šediví. */
 const ring = $('ring');
+const hop = pic => { if (!calm) pic.firstChild.animate?.([{ transform: 'scale(.4) rotate(-20deg)' }, { transform: 'scale(1.15) rotate(8deg)' }, { transform: 'none' }], 350); };
 let pickFace = null;
 function openRing(pic, p) {
   const b = pic.getBoundingClientRect(), root = document.documentElement;
-  pickFace = n => { p.a = n; pic.innerHTML = face(n); if (!calm) pic.firstChild.animate?.([{ transform: 'scale(.4) rotate(-20deg)' }, { transform: 'scale(1.15) rotate(8deg)' }, { transform: 'none' }], 350); update(); };
+  pickFace = n => { p.a = n; pic.innerHTML = face(n); hop(pic); update(); };
   ring.replaceChildren(el('div', { innerHTML: face(p.a) }), ...HEADS.map((h, n) => {
     const o = el('button', { type: 'button', value: n, disabled: n !== p.a && st.players.some(q => q.a === n), innerHTML: face(n) }), turn = n / HEADS.length * 2 * Math.PI;
     o.setAttribute('aria-label', t('dragon', n + 1)); o.setAttribute('aria-pressed', n === p.a);
@@ -86,23 +87,31 @@ ring.onclick = e => { const b = e.target.closest('button'); if (b?.disabled) ret
 ring.onkeydown = e => { const d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key]; if (!d) return; e.preventDefault(); const free = [...ring.querySelectorAll('button:enabled')]; free[(free.indexOf(document.activeElement) + d + free.length) % free.length].focus(); };
 addEventListener('resize', () => ring.open && ring.close());
 
-/* Hráči: plus přidá dalšího s první volnou barvou, ozubené kolečko ukáže u draků mínus */
+/* Počet hráčů: plus přidá dalšího s první volnou barvou. Mínus ubere posledního, kdo nemá jméno ani body.
+   Když už takový není, ukáže mínus u každého draka a samo se změní na Hotovo. */
 let editing = false;
-const ICON = {
-  plus: '<path d="M12 4v16M4 12h16"/>', done: '<path d="M4 13l5.500 5.500L20 7"/>',
-  gear: '<circle cx="12" cy="12" r="5.300"/><path stroke-width="4" stroke-linecap="butt" d="' + [0, 45, 90, 135].map(a => { const x = Math.cos(a * Math.PI / 180), y = Math.sin(a * Math.PI / 180), p = (r, s) => (12 + s * r * x).toFixed(2) + ' ' + (12 + s * r * y).toFixed(2); return [1, -1].map(s => `M${p(6.5, s)}L${p(10.5, s)}`).join(''); }).join('') + '"/>'
-};
-const icon = (b, name, label) => { b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[name]}</svg>`; b.title = label; b.setAttribute('aria-label', label); };
-function tools() {
-  if (st.players.length < 2) editing = false;
-  icon($('edit'), editing ? 'done' : 'gear', t(editing ? 'done' : 'remove')); $('edit').disabled = st.players.length < 2; $('edit').classList.toggle('main', editing);
-  const full = st.players.length >= game.max; icon($('add'), 'plus', full ? t('full', game.max) : t('addp')); $('add').disabled = full;
+const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const PEOPLE = svg('<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 2.700-6.500 6.500-6.500s6.500 2.500 6.500 6.500M16 4.800a3.500 3.500 0 010 6.400M18.500 14c2 1 3 3 3 6"/>');
+const less = el('button', { type: 'button', id: 'less' }), more = el('button', { type: 'button', id: 'more', innerHTML: svg('<path d="M12 5v14M5 12h14"/>') }), many = el('output'), stepper = el('div', { className: 'stepper' }, less, many, more);
+stepper.setAttribute('role', 'group');
+const name = (b, label) => { b.title = label; b.setAttribute('aria-label', label); };
+const unused = () => st.players.findLastIndex(p => !p.name.trim() && !allRows().some(r => p.v[r.id]));
+function count() {
+  const n = st.players.length, full = n >= game.max;
+  if (n < 2) editing = false;
+  stepper.classList.toggle('editing', editing); stepper.setAttribute('aria-label', t('players')); many.textContent = n; many.hidden = more.hidden = editing;
+  less.innerHTML = svg(editing ? '<path d="M4 13l5.500 5.500L20 7"/>' : '<path d="M5 12h14"/>') + (editing ? t('done') : ''); less.disabled = n < 2; name(less, t(editing ? 'done' : 'remove'));
+  more.disabled = full; name(more, full ? t('full', game.max) : t('addp'));
 }
-$('edit').onclick = () => { editing = !editing; build(); };
-$('add').onclick = () => { st.players.push(newPlayer(st.players)); say(''); build(); };
+less.onclick = () => {
+  const i = unused();
+  if (editing || i < 0) editing = !editing; else { st.players.splice(i, 1); say(''); }
+  build(); (less.disabled ? more : less).focus({ preventScroll: true });
+};
+more.onclick = () => { st.players.push(newPlayer(st.players)); say(''); build(); hop($('face-' + (st.players.length - 1))); (more.disabled ? less : more).focus({ preventScroll: true }); };
 
 function build() {
-  tools();
+  count();
   const tops = [], names = st.players.map((p, i) => {
     const inp = el('input', { id: 'name-' + i, value: p.name, placeholder: t('player', i + 1), autocomplete: 'off', maxLength: 20 });
     inp.setAttribute('aria-label', t('nameOf', i + 1));
@@ -113,11 +122,11 @@ function build() {
     grab(pic, i);
     const minus = el('button', { type: 'button', className: 'minus', id: 'minus-' + i, hidden: !editing });
     minus.setAttribute('aria-label', t('removeX', nameOf(i))); minus.title = t('removeX', nameOf(i));
-    minus.onclick = () => { change(t('gone', nameOf(i)), () => st.players.splice(i, 1)); const next = $('minus-' + Math.min(i, st.players.length - 1)); (next.hidden ? $('add') : next).focus(); };
+    minus.onclick = () => { change(t('gone', nameOf(i)), () => st.players.splice(i, 1)); const next = $('minus-' + Math.min(i, st.players.length - 1)); (next.hidden ? more : next).focus({ preventScroll: true }); };
     tops.push(el('td', {}, el('div', { className: 'head' }, pic, minus)));
     return el('th', { scope: 'col' }, inp);
   });
-  $('head').replaceChildren(el('tr', {}, el('td'), ...tops), el('tr', {}, el('th', {}, t('players')), ...names));
+  $('head').replaceChildren(el('tr', {}, el('td', {}, stepper), ...tops), el('tr', {}, el('th', {}, el('span', { className: 'people', innerHTML: PEOPLE }, t('players'))), ...names));
   $('body').replaceChildren(...game.rows.map(row), ...(game.tie ? [row(game.tie)] : []));
   $('foot').replaceChildren(el('tr', {}, el('th', { scope: 'row' }, t('total')), ...st.players.map((p, i) => el('td', { id: 'total-' + i }))));
   update();
