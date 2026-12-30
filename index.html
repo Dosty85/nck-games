@@ -1,40 +1,62 @@
 <!doctype html>
 <html lang="cs">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>games.nc.cz · Hry a bodování</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#f7f4eb;color:#133d39;font:17px/1.5 system-ui}
-main{width:min(980px,90%);margin:0 auto;padding:5vh 0}
-header{font-weight:800;letter-spacing:-.04em;font-size:23px;border-bottom:1px solid #ccc9ba;padding-bottom:20px}
-h1{font:normal clamp(38px,7vw,72px) Georgia;letter-spacing:-.045em;margin:8vh 0 4vh}
-a{display:flex;align-items:center;gap:6%;padding:clamp(24px,5vw,60px);background:#143f3c;color:#fff9e9;border-radius:22px;text-decoration:none}
-a:hover,a:focus-visible{background:#1b514d}
-svg{width:34%;flex:none}
-small{font-weight:700;letter-spacing:.11em;color:#ffda90;font-size:12px}
-h2{font:normal clamp(30px,4vw,48px) Georgia;margin:12px 0}
-p{max-width:38ch;color:#d4e4d9}
-strong{display:inline-block;background:#ffda90;color:#153a34;padding:13px 20px;border-radius:10px;margin-top:12px}
-@media(max-width:620px){a{flex-direction:column;align-items:start}svg{width:46%;align-self:center;margin-bottom:16px}h1{margin-top:5vh}}
-</style>
-<main>
-<header>games.nc.cz</header>
-<h1>Hry a bodování</h1>
-<a href="./na-kridlech-draku/">
-<svg viewBox="0 0 250 220" aria-hidden="true">
-<circle cx="125" cy="111" r="101" fill="#29635b"/>
-<circle cx="125" cy="111" r="93" fill="none" stroke="#80b3a5"/>
-<path fill="#f3b65e" d="M116 132Q76 33 4 38L39 75 18 98Q79 94 116 157M134 132Q174 33 246 38L211 75 232 98Q171 94 134 157"/>
-<path fill="#ffe1a3" d="M125 46 174 114 125 184 76 114Z"/>
-<path fill="#cf7841" d="M125 46V184L174 114Z"/>
-<path fill="#fff6d7" d="M76 114 125 46 113 114Z"/>
-<path fill="#edaa51" d="M113 114H174L125 184Z"/>
-</svg>
-<div><small>BODOVÁNÍ · 2–5 HRÁČŮ</small>
-<h2>Na křídlech draků</h2>
-<p>Zapište body z partie a postupně odhalte, kdo se dostal na stupně vítězů.</p>
-<strong>Otevřít kalkulačku →</strong></div>
-</a>
-</main>
+<title>Board games</title>
+<meta name="claude:search" content="Bodovací tabulky pro deskové hry v češtině a angličtině (board game score sheets). Ze seznamu se vybere hra, ke každému hráči se zapíší body a stránka spočítá pořadí. Vítěz se vyhlásí na stupních vítězů s animací, konfetami a fanfárou, podobně jako v Kahootu. První hrou je Na křídlech draků (Wyrmspan) v tmavém dračím vzhledu.">
+<meta name="description" content="Bodovací tabulky pro deskové hry. Board game score sheets with a winner ceremony.">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="info.css">
+</head>
+<body>
+<div class="hero" id="hero" hidden></div>
+<div class="page" id="page">
+  <header class="top"><a href="https://www.nck.cz/">nck.cz</a><nav><a href="#games" id="back" data-t="all" hidden></a><button id="lang" type="button"></button></nav></header>
+  <main>
+    <div id="list">
+      <h1 data-t="list"></h1>
+      <p class="lede" data-t="lede"></p>
+      <ul class="games" id="games"></ul>
+    </div>
+    <div id="game" hidden>
+      <div class="title"><h1 id="title"></h1></div>
+      <nav class="tabs" id="tabs"></nav>
+      <div id="info" hidden></div>
+      <div id="sheet">
+      <div class="wrap"><table><thead id="head"></thead><tbody id="body"></tbody><tfoot id="foot"></tfoot></table></div>
+      <div class="tools">
+        <label class="check"><input type="checkbox" id="live"><span data-t="live"></span></label>
+        <button id="copy" type="button" data-t="copy"></button><button id="reset" type="button" data-t="round"></button>
+      </div>
+      <p class="lede" id="help"></p>
+      <div class="dock"><div id="msg" role="status" hidden><span id="msgtext"></span><button id="undo" type="button" data-t="undo"></button></div><ol id="live-rank" data-a="standing"></ol><button id="eval" class="main" type="button" data-t="announce"></button></div>
+      </div>
+    </div>
+  </main>
+  <footer class="foot" data-t="stored"></footer>
+</div>
+<dialog id="new" aria-labelledby="newt"><form id="newf"><h2 id="newt" data-t="newp"></h2><div class="pick" id="pick" role="group" data-a="color"></div><input id="newname" maxlength="20" autocomplete="off" data-p="name" data-a="newname"><div class="tools"><button type="button" id="newno" data-t="cancel"></button><button class="main" data-t="add"></button></div></form></dialog>
+<div id="show" role="dialog" aria-modal="true" data-a="ceremony" hidden>
+  <svg class="back" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><radialGradient id="cave" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#2f8580"/><stop offset=".55" stop-color="#144a52"/><stop offset="1" stop-color="#071d22"/></radialGradient></defs>
+    <path fill="url(#cave)" d="M-600 0h1600v800H-600z"/>
+    <path fill="#0f3a42" d="M-600 0h1600v90l-60 90-50-70-60 40-70-60-90 60-60-40-50 50-40 -95-30 40-36-70-30 45-34-55-40 70-40-40-50 95-60-50-70 50-60-80-90 60-80-60z"/>
+    <path fill="#0a2930" d="M-600 0h1600v40l-90 60-90-50-80 60-120-50-120 60-70-60-46 88-34-78-30 30-40-55-40 50-34-30-40 82-60-70-90 50-100-60-100 50-100-60z"/>
+    <path fill="#0f3a42" d="M-600 800V560l120 60 100-90 110 70 90-90 60 80 50-60 40 90 30-20v200zM1000 800V560l-120 60-100-90-110 70-90-90-60 80-50-60-40 90-30-20v200z"/>
+  </svg>
+  <div id="rays"></div><div id="fly" aria-hidden="true"></div>
+  <div class="bar"><button id="sound" type="button"></button><button id="close" type="button" data-t="close"></button></div>
+  <h2 id="say" aria-live="polite"></h2>
+  <div class="stage"><div class="podium" id="podium"></div><div class="ground" id="ground"></div></div>
+  <ol id="board"></ol>
+  <div class="ends"><button id="next" class="main" type="button"></button><button id="again" class="main" type="button" data-t="round"></button><button id="tosheet" type="button" data-t="back"></button><button id="replay" type="button" data-t="replay"></button></div>
+  <div id="tags" aria-live="polite"></div>
+  <canvas id="fx"></canvas>
+</div>
+<script src="i18n.js"></script>
+<script src="games.js"></script>
+<script src="info.js"></script>
+<script src="app.js"></script>
+</body>
 </html>

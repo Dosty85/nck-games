@@ -1,0 +1,112 @@
+/* Základ: barvy rodiny nck.cz (stejné jako quiz.nck.cz). Hra si je přebije vlastním theme. Žádné externí zdroje. */
+:root { color-scheme: light dark;
+  --bg: light-dark(#eef0ed,#141816); --surface: light-dark(#fbfcfb,#1b201e); --ink: light-dark(#1c2220,#e6eae8); --muted: light-dark(#5f6763,#a1a9a5);
+  --rule: light-dark(#d5dad6,#313835); --rule-strong: light-dark(#b9c0bb,#47504c); --accent: light-dark(#1d5a84,#86b6da); --on-accent: light-dark(#fff,#0d1a24); --field: var(--bg) }
+:root[data-theme=light] { color-scheme: light } :root[data-theme=dark] { color-scheme: dark }
+*, *::before, *::after { box-sizing: border-box; min-width: 0 }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-text-size-adjust: 100% }
+.page { max-width: 60rem; margin: 0 auto; padding-inline: 16px }
+h1, h2, p { margin: 0 } h1, h2 { letter-spacing: -.02em; line-height: 1.12; text-wrap: balance }
+h1 { font-size: clamp(2rem, 7vw, 3rem) }
+a { color: var(--accent); text-underline-offset: 3px } :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+button { font: inherit; font-weight: 600; min-height: 44px; padding: .4rem 1rem; border: 1px solid var(--rule-strong); border-radius: 10px; background: var(--surface); color: var(--ink); cursor: pointer; touch-action: manipulation }
+button:active { transform: scale(.97) } button:disabled { opacity: .55; cursor: default }
+button:hover { border-color: var(--accent); color: var(--accent) }
+button.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700 } button.main:hover { color: var(--on-accent); filter: brightness(1.08) }
+[hidden] { display: none !important }
+svg { display: block }
+.top { display: flex; justify-content: space-between; align-items: center; min-height: 60px }
+.top a { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px }
+.lede { color: var(--muted); margin-top: .5rem; max-width: 60ch }
+.foot { margin-top: 2rem; padding-block: 1.25rem 2rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .92rem }
+
+.top nav { display: flex; align-items: center; gap: 14px } #lang { min-height: 40px; padding: .2rem .8rem; border-radius: 999px; font-size: .95rem } .themed #lang { background: #0b2a3199; color: #fff; border-color: #ffffff66 }
+/* Seznam her */
+.games { list-style: none; margin: 1.75rem 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 1rem }
+.games a { display: block; overflow: hidden; border: 1px solid var(--rule); border-radius: 16px; background: var(--surface); color: var(--ink); text-decoration: none }
+.games a:hover { border-color: var(--accent) } .games svg { width: 100%; height: 170px }
+.games div { padding: 1rem 1.25rem 1.2rem } .games h2 { font-size: 1.3rem } .games p { color: var(--muted); font-size: .95rem; margin-top: .3rem }
+
+/* Hra: scéna v záhlaví */
+.hero { position: absolute; inset: 0 0 auto; height: 270px; overflow: hidden; z-index: -1 } .hero svg { width: 100%; height: 100% }
+body.themed { position: relative; z-index: 0 } body.themed .top a { color: #fff; font-weight: 600 }
+.title { height: 194px } .title h1 { color: #fff; max-width: 8em }
+/* Tabulka */
+.wrap { overflow: clip; border: 1px solid var(--rule); border-radius: 16px; background: var(--surface) }
+table { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed }
+th, td { padding: 4px 3px; text-align: center }
+tr > :first-child { text-align: left; padding-left: 10px; width: 100px }
+thead tr + tr th { position: sticky; top: 0; z-index: 3; background: var(--surface); padding-bottom: 6px }
+tbody th { font-weight: 600; font-size: .92rem; line-height: 1.22 } tbody th small { display: block; font-weight: 400; font-size: 13px; color: var(--muted) }
+tr.group th { padding: 9px 12px; font-size: .92rem; color: #fff; background: var(--g) }
+input[inputmode], thead input { font: inherit; width: 100%; height: 44px; text-align: center; border: 1px solid var(--rule-strong); border-radius: 8px; background: var(--field); color: var(--ink); padding: 0 2px; font-variant-numeric: tabular-nums }
+thead input:focus { font-size: 16px !important }
+thead input { font-weight: 650; font-size: 16px; padding: 0 !important; background: transparent; border-color: transparent; border-bottom-color: var(--rule-strong); border-radius: 0; text-overflow: ellipsis }
+thead input::placeholder { color: var(--muted) }
+thead td { vertical-align: bottom } thead .minus { display: block; width: 100%; min-height: 34px; padding: 0; font-size: 1.3rem; line-height: 1; background: none; color: var(--ink) }
+thead .face { display: block; margin: auto; width: min(100%, 54px); min-height: 46px; padding: 0; border: 0; background: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none } .face svg { width: 100%; pointer-events: none }
+.moving tr:not(.group) > :not(:first-child) { transition: transform .18s } .moving tr > .held { transition: none !important; position: relative; z-index: 4; background: var(--rule-strong) !important }
+/* Nový hráč */
+dialog { width: min(100% - 32px, 380px); padding: 20px; border: 1px solid var(--rule-strong); border-radius: 18px; background: var(--surface); color: var(--ink) } dialog::backdrop { background: #04161ac9 }
+dialog h2 { font-size: 1.5rem } .pick { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin: 14px 0 } .pick button { padding: 6px; border: 2px solid transparent; background: none } .pick button[aria-pressed=true] { border-color: var(--accent); background: var(--field) } .pick button:disabled { opacity: .18 } .pick svg { width: 100% }
+dialog input { font: inherit; width: 100%; height: 48px; padding: 0 12px; border: 1px solid var(--rule-strong); border-radius: 10px; background: var(--field); color: var(--ink) } dialog .tools button { flex: 1 }
+.corner { width: 48px; min-height: 48px; padding: 0; font-size: 1.6rem; line-height: 1; border-style: dashed; color: var(--accent); background: none }
+.plus { width: 40px; padding: 6px 4px !important; vertical-align: middle } .plus button { width: 100%; height: 122px; padding: 0; font-size: 1.6rem; border-style: dashed; color: var(--accent); background: none }
+td output { display: block; font-size: 13px; line-height: 1.3; color: var(--muted) } td output.calc { font-size: 1.05rem; font-weight: 650; color: var(--ink) }
+tfoot th, tfoot td { font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; padding-block: 12px; border-top: 1px solid var(--rule-strong) } tfoot tr > :first-child { font-size: 1.05rem }
+tfoot td.win { color: var(--accent) }
+.tools { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; align-items: center }
+.check { display: flex; align-items: center; gap: .6rem; min-height: 44px; cursor: pointer; margin-right: auto } .check input { width: 24px; height: 24px; accent-color: var(--accent); margin: 0 }
+/* Spodní lišta */
+.dock { position: sticky; bottom: 0; z-index: 5; margin: 1.25rem -16px 0; padding: 10px 16px max(10px, env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--rule-strong); display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center }
+.dock ol { list-style: none; display: flex; justify-content: space-around; gap: 4px; margin: 0; padding: 0; flex: 1 1 260px } .dock li { display: flex; align-items: center; gap: 5px; font-weight: 650; font-variant-numeric: tabular-nums } .dock li svg { width: 30px; flex: none } .dock li.win { color: var(--accent) }
+.dock .main { flex: 1 1 220px; min-height: 50px; font-size: 1.1rem }
+#undo { white-space: nowrap; flex: none }
+#msg { flex: 1 0 100%; display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: .95rem }
+
+/* Vyhlášení */
+#show { position: fixed; inset: 0; z-index: 20; overflow: hidden; overflow: clip; background: #071d22; color: #fff; display: flex; flex-direction: column; --a: min(17vw, 10.5vh, 116px); user-select: none; -webkit-user-select: none; cursor: pointer; padding-bottom: env(safe-area-inset-bottom) }
+#show > .back { position: absolute; inset: 0; width: 100%; height: 100% }
+#rays { position: absolute; left: 50%; top: 42%; width: 200vmax; height: 200vmax; margin: -100vmax; opacity: 0; transition: opacity .8s; background: repeating-conic-gradient(#f5c65a2e 0 9deg, transparent 9deg 20deg); -webkit-mask: radial-gradient(#000, transparent 45%); mask: radial-gradient(#000, transparent 45%) }
+#show.done #rays { opacity: 1; animation: spin 50s linear infinite }
+#fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3 }
+#tags b { position: absolute; z-index: 4; transform: translateX(-50%); text-align: center; font-size: clamp(2.4rem, 12vw, 5rem); line-height: 1; font-weight: 800; letter-spacing: -.02em; overflow-wrap: anywhere; text-shadow: 0 2px 14px #04161a, 0 0 3px #04161a; pointer-events: none; animation: tag .5s .15s cubic-bezier(.2,1.6,.4,1) both }
+@keyframes tag { from { transform: translateX(-50%) scale(0) } to { transform: translateX(-50%) scale(1) } }
+.bar { position: relative; z-index: 4; display: flex; justify-content: space-between; padding: 10px 12px } .bar button, .ends button { background: #0b2a31d9; color: #fff; border-color: #ffffff4d }
+#say { position: relative; text-align: center; font-size: clamp(1.6rem, 6.5vw, 3rem); padding: 0 16px; min-height: 1.5em; font-weight: 800; display: grid; place-content: center; overflow-wrap: anywhere }
+.stage { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; width: 100%; max-width: 760px; margin: 0 auto; padding: 0 10px; z-index: 1 }
+.podium { display: flex; align-items: flex-end; justify-content: center; gap: 4px } .podium > div { flex: 1 1 0; max-width: 210px }
+.spot { text-align: center; position: relative } .fig { position: relative; width: var(--a); height: var(--a); margin: 0 auto; transition: transform .55s cubic-bezier(.3,1.25,.5,1) }
+.fig > svg { position: absolute; inset: 0; width: 100%; height: 100% } .fig .face { transform: scale(0) }
+.p1 .fig { width: calc(var(--a)*1.3); height: calc(var(--a)*1.3) }
+.spot, .block { transition: opacity .35s } .focus .block, .focus .spot:not(.lift) { opacity: .16 } .lift { z-index: 5 }
+.shell.t { clip-path: polygon(0 0,100% 0,100% 52%,84% 62%,68% 50%,50% 63%,33% 50%,16% 62%,0 52%) } .shell.b { clip-path: polygon(0 100%,100% 100%,100% 52%,84% 62%,68% 50%,50% 63%,33% 50%,16% 62%,0 52%) }
+.spot b, .spot span { display: block; opacity: 0; transition: opacity .3s .35s } .spot b { font-size: clamp(.95rem, 3.9vw, 1.3rem); line-height: 1.15; margin-top: 6px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; min-height: 1.15em } .spot span { font-size: .95rem; color: #ffe2a0; font-variant-numeric: tabular-nums; padding-bottom: 4px }
+.block { position: relative; border-radius: 10px 10px 0 0; background: linear-gradient(90deg, #ffffff24, transparent 22%, transparent 78%, #0000003d), var(--c); display: flex; flex-direction: column; align-items: center; padding-top: 8px; font-weight: 800; font-size: clamp(1.5rem, 6vw, 2.6rem); line-height: 1.1; box-shadow: inset 0 7px #ffffff38 } .block svg { width: clamp(30px, 6vh, 52px); flex: none }
+.p1 .block { height: 21vh; --c: #b98118 } .p2 .block { height: 15.5vh; --c: #63508f } .p3 .block { height: 11vh; --c: #a03a36 }
+.ground { display: flex; justify-content: center; gap: 8vw; background: #0b2a31; margin: 0 -10px; padding: 12px 12px 8px; min-height: 14px; position: relative } .ground::before { content: ""; position: absolute; inset: 0 -100vw; background: #0b2a31; border-top: 3px solid #1d5058; z-index: -1 }
+.ground .spot { width: 34vw; max-width: 190px } .ground .fig { width: calc(var(--a)*.85); height: calc(var(--a)*.85) }
+.ends { position: relative; z-index: 4; background: #0b2a31; padding: 8px 14px 14px; display: flex; gap: 8px; justify-content: center } .ends button { flex: 1 1 0; max-width: 340px; min-height: 52px; padding: 0 4px; font-size: .95rem } #next { font-size: 1.15rem } .ends .main { background: #f5c65a; color: #1d1a10; border-color: #f5c65a }
+.shake .shell { animation: shake .16s linear infinite }
+.open .shell.t { animation: offt .7s cubic-bezier(.2,.7,.4,1) forwards } .open .shell.b { animation: offb .6s ease-in forwards } .open .face { animation: pop .75s cubic-bezier(.2,1.6,.4,1) forwards }
+.k2.open .face { animation: flip 1s ease-out forwards } .k3.open .face { animation: bounce 1s ease-out forwards } .k4.open .face { animation: whirl .9s ease-out forwards } .k5.open .face { animation: peek 1.1s ease-out forwards } .home b, .home span { opacity: 1 }
+.fig > svg.cup { inset: auto auto 100% 50%; width: calc(var(--a)*.66); height: auto; margin-left: calc(var(--a)*-.33); opacity: 0 } #show.done .fig > svg.cup { animation: drop .9s .25s cubic-bezier(.3,1.5,.5,1) forwards }
+#show.done .p1 .fig .face { animation: pop .75s cubic-bezier(.2,1.6,.4,1) both, hop 1.5s 1s ease-in-out infinite }
+#fly { position: absolute; top: 13vh; left: 0; width: min(62vw, 420px); transform: translateX(-110%); pointer-events: none } #show.done #fly { animation: fly 5s .5s linear 1 } #fly .wing { transform-origin: 148px 80px } #show.done #fly .wing { animation: flap .55s ease-in-out 12 alternate }
+/* Konečné pořadí */
+#board { display: none; position: relative; z-index: 1; flex: 1; align-content: center; gap: 10px; overflow-y: auto; list-style: none; width: 100%; max-width: 680px; margin: 0 auto; padding: 10px 16px } #show.final #board { display: grid } #show.final .stage, #show.final #fly { display: none }
+#board li { display: grid; grid-template-columns: 2.2rem 52px minmax(0,1fr) auto; column-gap: 10px; align-items: center; padding: 8px 14px 8px 10px; border-radius: 14px; background: #0b2a31e6; animation: rowin .5s cubic-bezier(.2,1.3,.4,1) both } #board li.win { background: #f5c65a; color: #1d1a10 }
+#board em { font: 800 1.4rem/1 inherit; font-style: normal; font-weight: 800; font-size: 1.4rem; text-align: center } #board svg { width: 52px } #board b { font-size: 1.15rem; line-height: 1.2; overflow-wrap: anywhere } #board span { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums } #board small { display: block; font-size: .85rem; font-weight: 400; opacity: .85 }
+#board i { grid-column: 3 / -1; height: 8px; margin-top: 4px; border-radius: 4px; background: #5fb0a6; transform-origin: 0 50%; animation: grow .8s ease-out both; animation-delay: inherit } #board li.win i { background: #1d1a10 }
+@keyframes rowin { from { transform: translateX(-60px); opacity: 0 } } @keyframes grow { from { transform: scaleX(0) } }
+@keyframes spin { to { transform: rotate(1turn) } } @keyframes shake { 25% { transform: rotate(-5deg) } 75% { transform: rotate(5deg) } }
+@keyframes offt { to { transform: translate(30%,-120%) rotate(70deg); opacity: 0 } } @keyframes offb { 40% { opacity: 1 } to { transform: translateY(24%) scale(1.15,.7); opacity: 0 } }
+@keyframes pop { from { transform: scale(0) } to { transform: scale(1) } } @keyframes flip { 0% { transform: scale(0) } 35% { transform: scale(1.1) rotate3d(0,1,0,0deg) } 90% { transform: scale(1.1) rotate3d(0,1,0,720deg) } to { transform: scale(1) rotate3d(0,1,0,720deg) } }
+@keyframes bounce { 0% { transform: scale(0) } 25% { transform: translateY(-45%) scale(.95,1.1) } 45% { transform: translateY(4%) scale(1.15,.85) } 65% { transform: translateY(-20%) scale(1) } 85% { transform: translateY(2%) scale(1.07,.93) } to { transform: scale(1) } }
+@keyframes whirl { 0% { transform: scale(0) rotate(-720deg) } 80% { transform: scale(1.12) rotate(12deg) } to { transform: scale(1) } }
+@keyframes peek { 0% { transform: translateY(40%) scale(0) } 30%, 50% { transform: translateY(18%) scale(.6) rotate(-14deg) } 70% { transform: scale(1.15) rotate(12deg) } 85% { transform: scale(.97) rotate(-6deg) } to { transform: scale(1) } }
+@keyframes hop { 50% { transform: translateY(-9%) rotate(3deg) } }
+@keyframes drop { from { transform: translateY(-70vh); opacity: 1 } to { transform: translateY(6%); opacity: 1 } } @keyframes flap { to { transform: scaleY(.35) } }
+@keyframes fly { from { transform: translateX(-110%) } to { transform: translate(105vw,-4vh) } }
+@media (min-width: 700px) { tr > :first-child { width: 210px } .hero { height: 320px } .title { height: 236px } th, td { padding: 6px 6px } tbody th { font-size: 1rem } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important } #rays { animation: none !important } #fly { display: none } }
