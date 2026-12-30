@@ -4,7 +4,13 @@ Statický web pro hry a herní pomůcky. Kořen webu je kořen repozitáře. Sta
 
 ## Spuštění
 
-V kořeni spusťte `python -m http.server 8080` a otevřete http://localhost:8080/.
+V kořeni spusťte `npx wrangler dev` a otevřete http://127.0.0.1:7130/ (stejně jako na Cloudflare). Bez Node stačí `python -m http.server 7130 --bind 127.0.0.1`. Port 7130 je pevný z registru portů, nepoužívejte výchozí 8080.
+
+## Nasazení
+
+Web běží na https://games.nck.cz jako Cloudflare Worker `games` (jen statické soubory). Nasazuje se z kořene příkazem `npx wrangler deploy` podle `wrangler.jsonc`. Co se nenahrává (README, LICENSE, `.git`…), určuje `.assetsignore`, nový soubor mimo web tam proto přidejte.
+
+Doména je napojená **routou** `games.nck.cz/*`, ne vlastní doménou. Všechny adresy `*.nck.cz` sdílí jeden certifikát a `"custom_domain": true` by v Chromu rozbilo ostatní weby na nck.cz (podrobnosti v repu nck, `docs/operations.md`).
 
 ## Obsah
 

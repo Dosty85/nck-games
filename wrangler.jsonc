@@ -1,0 +1,21 @@
+{
+  // Hry a herní pomůcky na https://games.nck.cz (účet nck.cz, pevně daný account_id,
+  // aby deploy nemohl skončit jinde). Jen statické soubory z kořene repa, bez kódu workeru.
+  // Co se nenahrává, určuje .assetsignore.
+  "name": "games",
+  "compatibility_date": "2026-11-01",
+  "account_id": "477f3fb229e5988855c2037a68a5db05",
+  // Route, not a custom domain: all *.nck.cz hosts share the zone certificate (nck repo, docs/operations.md).
+  // Never "custom_domain": true — it issues a separate certificate and breaks other *.nck.cz hosts in Chrome.
+  "routes": [{ "pattern": "games.nck.cz/*", "zone_name": "nck.cz" }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "."
+  },
+  "dev": {
+    "ip": "127.0.0.1",
+    "port": 7130,
+    "inspector_port": 7139
+  }
+}
