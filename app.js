@@ -26,19 +26,17 @@ const rowPts = (r, p) => r.group || r.raw ? 0 : r.from ? Math.floor(r.from.reduc
 const allRows = () => [...game.rows.filter(r => !r.group), ...(game.tie ? [game.tie] : [])];
 
 /* ===== Tabulka ===== */
-const plusCol = () => st.players.length < Math.min(4, game.max) ? 1 : 0; // do 3 hráčů je plus vlastní sloupec, pak se stěhuje do rohu, ať zbyde místo na jména
 function row(r) {
-  if (r.group) { const th = el('th', { colSpan: st.players.length + 1 + plusCol() }, L(r.group)); th.style.setProperty('--g', r.color); return el('tr', { className: 'group' }, th); }
+  if (r.group) { const th = el('th', { colSpan: st.players.length + 1 }, L(r.group)); th.style.setProperty('--g', r.color); return el('tr', { className: 'group' }, th); }
   const tr = el('tr', { className: r === game.tie ? 'tie' : '' }, el('th', { scope: 'row' }, L(r.label), r.hint ? el('small', {}, L(r.hint)) : ''));
   st.players.forEach((p, i) => {
     if (r.from) return tr.append(el('td', {}, el('output', { id: 'o-' + r.id + '-' + i, className: 'calc' })));
-    const inp = el('input', { id: r.id + '-' + i, value: p.v[r.id] || '', inputMode: 'tel', autocomplete: 'off', enterKeyHint: 'next' });
+    const inp = el('input', { id: r.id + '-' + i, value: p.v[r.id] || '', placeholder: '0', inputMode: 'tel', autocomplete: 'off', enterKeyHint: 'next' });
     inp.setAttribute('aria-label', L(r.label) + ', ' + nameOf(i));
     inp.oninput = () => { const c = inp.value.replace(/[^\d+]/g, ''); if (c !== inp.value) inp.value = c; p.v[r.id] = c; update(); };
     inp.onkeydown = e => { if (e.key !== 'Enter') return; const all = [...document.querySelectorAll('tbody input[id$="-' + i + '"]')].filter(x => x.offsetParent); all[all.indexOf(inp) + 1]?.focus(); };
     tr.append(el('td', {}, inp, el('output', { id: 'o-' + r.id + '-' + i })));
   });
-  if (plusCol()) tr.append(el('td', { className: 'plus' }));
   return tr;
 }
 /* Přesun sloupce: podržet draka a táhnout, na klávesnici šipky */
@@ -53,7 +51,7 @@ function grab(pic, i) {
     if (e.button || st.players.length < 2) return;
     x0 = e.clientX; y0 = e.clientY; dragged = false; try { pic.setPointerCapture(e.pointerId); } catch (x) {}
     clearTimeout(timer); timer = setTimeout(() => {
-      dragged = true; drag = { i, to: i, w: pic.parentNode.getBoundingClientRect().width, cols: st.players.map((p, k) => column(k)) };
+      dragged = true; drag = { i, to: i, w: pic.closest('td').getBoundingClientRect().width, cols: st.players.map((p, k) => column(k)) };
       $('game').classList.add('moving'); drag.cols[i].forEach(c => c.classList.add('held')); navigator.vibrate?.(15);
     }, 350);
   };
@@ -67,39 +65,61 @@ function grab(pic, i) {
 }
 document.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, { passive: false }); // při tažení nerolovat
 
-/* Nový hráč: výběr draka a jméno */
-let pickA = 0;
-const drawPick = () => { $('pick').innerHTML = HEADS.map((h, n) => `<button type="button" data-n="${n}" aria-label="${t('dragon', n + 1)}" aria-pressed="${n === pickA}" ${st.players.some(p => p.a === n) ? 'disabled' : ''}>${face(n)}</button>`).join(''); };
-function openNew() { pickA = freeFace(st.players); $('newname').value = ''; drawPick(); $('new').showModal(); $('pick').children[pickA].focus(); }
-$('pick').onclick = e => { const b = e.target.closest('button'); if (!b) return; pickA = +b.dataset.n; drawPick(); $('pick').children[pickA].focus(); };
-$('newno').onclick = () => $('new').close();
-$('new').onclick = e => { if (e.target === $('new')) $('new').close(); };
-$('newf').onsubmit = e => { e.preventDefault(); $('new').close(); if (st.players.length >= game.max) return; st.players.push({ name: $('newname').value.trim(), v: {}, a: pickA }); say(''); build(); };
+/* Barva draka: kruh všech draků kolem toho vybraného. Pořadí je pořád stejné, obsazení jsou šediví. */
+const ring = $('ring');
+let pickFace = null;
+function openRing(pic, p) {
+  const b = pic.getBoundingClientRect(), root = document.documentElement;
+  pickFace = n => { p.a = n; pic.innerHTML = face(n); if (!calm) pic.firstChild.animate?.([{ transform: 'scale(.4) rotate(-20deg)' }, { transform: 'scale(1.15) rotate(8deg)' }, { transform: 'none' }], 350); update(); };
+  ring.replaceChildren(el('div', { innerHTML: face(p.a) }), ...HEADS.map((h, n) => {
+    const o = el('button', { type: 'button', value: n, disabled: n !== p.a && st.players.some(q => q.a === n), innerHTML: face(n) }), turn = n / HEADS.length * 2 * Math.PI;
+    o.setAttribute('aria-label', t('dragon', n + 1)); o.setAttribute('aria-pressed', n === p.a);
+    o.style.cssText = `--x:${Math.sin(turn).toFixed(3)};--y:${(-Math.cos(turn)).toFixed(3)};--n:${n}`; return o;
+  }));
+  ring.showModal();
+  // střed kruhu je na drakovi, u kraje obrazovky se posune dovnitř
+  const half = ring.offsetWidth / 2 + 8, inside = (v, max) => Math.max(half, Math.min(max - half, v));
+  ring.style.left = inside(b.left + b.width / 2, root.clientWidth) + 'px'; ring.style.top = inside(b.top + b.height / 2, root.clientHeight) + 'px';
+  ring.querySelector('[aria-pressed=true]').focus();
+}
+ring.onclick = e => { const b = e.target.closest('button'); if (b?.disabled) return; ring.close(); if (b) pickFace(+b.value); };
+ring.onkeydown = e => { const d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key]; if (!d) return; e.preventDefault(); const free = [...ring.querySelectorAll('button:enabled')]; free[(free.indexOf(document.activeElement) + d + free.length) % free.length].focus(); };
+addEventListener('resize', () => ring.open && ring.close());
+
+/* Hráči: plus přidá dalšího s první volnou barvou, ozubené kolečko ukáže u draků mínus */
+let editing = false;
+const ICON = {
+  plus: '<path d="M12 4v16M4 12h16"/>', done: '<path d="M4 13l5.500 5.500L20 7"/>',
+  gear: '<circle cx="12" cy="12" r="5.300"/><path stroke-width="4" stroke-linecap="butt" d="' + [0, 45, 90, 135].map(a => { const x = Math.cos(a * Math.PI / 180), y = Math.sin(a * Math.PI / 180), p = (r, s) => (12 + s * r * x).toFixed(2) + ' ' + (12 + s * r * y).toFixed(2); return [1, -1].map(s => `M${p(6.5, s)}L${p(10.5, s)}`).join(''); }).join('') + '"/>'
+};
+const icon = (b, name, label) => { b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[name]}</svg>`; b.title = label; b.setAttribute('aria-label', label); };
+function tools() {
+  if (st.players.length < 2) editing = false;
+  icon($('edit'), editing ? 'done' : 'gear', t(editing ? 'done' : 'remove')); $('edit').disabled = st.players.length < 2; $('edit').classList.toggle('main', editing);
+  const full = st.players.length >= game.max; icon($('add'), 'plus', full ? t('full', game.max) : t('addp')); $('add').disabled = full;
+}
+$('edit').onclick = () => { editing = !editing; build(); };
+$('add').onclick = () => { st.players.push(newPlayer(st.players)); say(''); build(); };
 
 function build() {
+  tools();
   const tops = [], names = st.players.map((p, i) => {
     const inp = el('input', { id: 'name-' + i, value: p.name, placeholder: t('player', i + 1), autocomplete: 'off', maxLength: 20 });
     inp.setAttribute('aria-label', t('nameOf', i + 1));
     inp.oninput = () => { p.name = inp.value; update(); allRows().forEach(r => $(r.id + '-' + i)?.setAttribute('aria-label', L(r.label) + ', ' + nameOf(i))); };
     const pic = el('button', { type: 'button', className: 'face', id: 'face-' + i, title: t('faceTip'), innerHTML: face(p.a) });
     pic.setAttribute('aria-label', t('faceAria', nameOf(i)));
-    pic.onclick = () => { if (dragged) { dragged = false; return; } p.a = freeFace(st.players, p.a + 1); pic.innerHTML = face(p.a); if (!calm) pic.firstChild.animate?.([{ transform: 'scale(.4) rotate(-20deg)' }, { transform: 'scale(1.15) rotate(8deg)' }, { transform: 'none' }], 350); update(); };
+    pic.onclick = () => { if (dragged) { dragged = false; return; } openRing(pic, p); };
     grab(pic, i);
-    const minus = el('button', { type: 'button', className: 'minus', id: 'minus-' + i, hidden: st.players.length < 2, title: t('remove') }, '−');
-    minus.setAttribute('aria-label', t('removeX', nameOf(i)));
-    minus.onclick = () => change(t('gone', nameOf(i)), () => st.players.splice(i, 1));
-    tops.push(el('td', {}, minus, pic));
+    const minus = el('button', { type: 'button', className: 'minus', id: 'minus-' + i, hidden: !editing });
+    minus.setAttribute('aria-label', t('removeX', nameOf(i))); minus.title = t('removeX', nameOf(i));
+    minus.onclick = () => { change(t('gone', nameOf(i)), () => st.players.splice(i, 1)); const next = $('minus-' + Math.min(i, st.players.length - 1)); (next.hidden ? $('add') : next).focus(); };
+    tops.push(el('td', {}, el('div', { className: 'head' }, pic, minus)));
     return el('th', { scope: 'col' }, inp);
   });
-  const corner = el('td'), head = el('tr', {}, corner, ...tops);
-  if (st.players.length < game.max) {
-    const add = el('button', { type: 'button', id: 'add', title: t('addp') }, '+'); add.setAttribute('aria-label', t('addp'));
-    add.onclick = openNew;
-    if (plusCol()) head.append(el('td', { className: 'plus', rowSpan: 2 }, add)); else { add.className = 'corner'; corner.append(add); }
-  }
-  $('head').replaceChildren(head, el('tr', {}, el('th', {}, t('players')), ...names));
+  $('head').replaceChildren(el('tr', {}, el('td'), ...tops), el('tr', {}, el('th', {}, t('players')), ...names));
   $('body').replaceChildren(...game.rows.map(row), ...(game.tie ? [row(game.tie)] : []));
-  $('foot').replaceChildren(el('tr', {}, el('th', { scope: 'row' }, t('total')), ...st.players.map((p, i) => el('td', { id: 'total-' + i })), ...(plusCol() ? [el('td', { className: 'plus' })] : [])));
+  $('foot').replaceChildren(el('tr', {}, el('th', { scope: 'row' }, t('total')), ...st.players.map((p, i) => el('td', { id: 'total-' + i }))));
   update();
 }
 function standings() {
@@ -281,13 +301,13 @@ function setLang(l) {
   lang = TEXT[l] ? l : 'en'; document.documentElement.lang = lang;
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
   document.querySelectorAll('[data-a]').forEach(e => e.setAttribute('aria-label', t(e.dataset.a)));
-  document.querySelectorAll('[data-p]').forEach(e => { e.placeholder = t(e.dataset.p); });
   const all = Object.keys(TEXT), next = all[(all.indexOf(lang) + 1) % all.length]; $('lang').textContent = TEXT[next].language; $('lang').lang = next; $('lang').onclick = () => { opt.lang = next; write('nastaveni', opt); const y = scrollY; setLang(next); show(); scrollTo(0, y); };
   soundLabel();
 }
 function show() {
   if (!$('show').hidden) closeShow();
-  if ($('new').open) $('new').close();
+  if ($('ring').open) $('ring').close();
+  editing = false;
   if (game) for (const k in game.theme) document.body.style.removeProperty(k);
   const before = game;
   game = GAMES.find(g => g.id === where() || g.old === where()) || null;

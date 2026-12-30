@@ -42,16 +42,21 @@ tr.group th { padding: 9px 12px; font-size: .92rem; color: #fff; background: var
 input[inputmode], thead input { font: inherit; width: 100%; height: 44px; text-align: center; border: 1px solid var(--rule-strong); border-radius: 8px; background: var(--field); color: var(--ink); padding: 0 2px; font-variant-numeric: tabular-nums }
 thead input:focus { font-size: 16px !important }
 thead input { font-weight: 650; font-size: 16px; padding: 0 !important; background: transparent; border-color: transparent; border-bottom-color: var(--rule-strong); border-radius: 0; text-overflow: ellipsis }
-thead input::placeholder { color: var(--muted) }
-thead td { vertical-align: bottom } thead .minus { display: block; width: 100%; min-height: 34px; padding: 0; font-size: 1.3rem; line-height: 1; background: none; color: var(--ink) }
-thead .face { display: block; margin: auto; width: min(100%, 54px); min-height: 46px; padding: 0; border: 0; background: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none } .face svg { width: 100%; pointer-events: none }
+thead input::placeholder { color: var(--muted) } input[inputmode]::placeholder { color: var(--muted); opacity: .55 }
+/* Hráči: kolečko vlevo, plus vpravo, mínus na drakovi */
+.who { display: flex; justify-content: space-between; padding: 8px 8px 0 } .who button { width: 44px; padding: 0; display: grid; place-content: center; border-radius: 50%; background: none; color: var(--accent) } .who button.main { background: var(--accent); color: var(--on-accent) }
+.who svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round }
+.head { position: relative; width: min(100%, 54px); margin: auto }
+.minus { position: absolute; z-index: 1; top: -4px; right: -5px; width: 24px; min-height: 24px; height: 24px; padding: 0; border: 2px solid var(--surface); border-radius: 50%; background: #e0352b; animation: pop .25s cubic-bezier(.2,1.6,.4,1) }
+.minus:hover { background: #c3241b; border-color: var(--surface) } .minus::before { content: ""; position: absolute; inset: 0; margin: auto; width: 10px; height: 2.5px; border-radius: 2px; background: #fff } .minus::after { content: ""; position: absolute; inset: -12px -6px -10px -12px }
+thead .face { display: block; width: 100%; min-height: 46px; padding: 0; border: 0; background: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none } .face svg { width: 100%; pointer-events: none }
 .moving tr:not(.group) > :not(:first-child) { transition: transform .18s } .moving tr > .held { transition: none !important; position: relative; z-index: 4; background: var(--rule-strong) !important }
-/* Nový hráč */
-dialog { width: min(100% - 32px, 380px); padding: 20px; border: 1px solid var(--rule-strong); border-radius: 18px; background: var(--surface); color: var(--ink) } dialog::backdrop { background: #04161ac9 }
-dialog h2 { font-size: 1.5rem } .pick { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin: 14px 0 } .pick button { padding: 6px; border: 2px solid transparent; background: none } .pick button[aria-pressed=true] { border-color: var(--accent); background: var(--field) } .pick button:disabled { opacity: .18 } .pick svg { width: 100% }
-dialog input { font: inherit; width: 100%; height: 48px; padding: 0 12px; border: 1px solid var(--rule-strong); border-radius: 10px; background: var(--field); color: var(--ink) } dialog .tools button { flex: 1 }
-.corner { width: 48px; min-height: 48px; padding: 0; font-size: 1.6rem; line-height: 1; border-style: dashed; color: var(--accent); background: none }
-.plus { width: 40px; padding: 6px 4px !important; vertical-align: middle } .plus button { width: 100%; height: 122px; padding: 0; font-size: 1.6rem; border-style: dashed; color: var(--accent); background: none }
+/* Kruh barev: --x a --y je směr od středu */
+#ring { inset: auto; width: 248px; height: 248px; margin: -124px 0 0 -124px; padding: 0; overflow: visible; border: 1px solid var(--rule-strong); border-radius: 50%; background: var(--surface); color: var(--ink); box-shadow: 0 12px 40px #0008; animation: pop .22s ease-out } #ring::backdrop { background: #04161ab3 }
+#ring svg { width: 100%; pointer-events: none } #ring > * { position: absolute; inset: 0; margin: auto } #ring div { width: 74px; height: 74px }
+#ring button { width: 54px; height: 54px; min-height: 0; padding: 3px; border: 2px solid transparent; border-radius: 50%; background: none; translate: calc(var(--x) * 86px) calc(var(--y) * 86px); animation: fan .3s calc(var(--n) * 18ms) cubic-bezier(.2,1.4,.4,1) backwards }
+#ring button:hover { background: var(--field) } #ring button[aria-pressed=true] { border-color: var(--accent); background: var(--field) } #ring button:disabled { background: none; opacity: .3; filter: grayscale(1) }
+@keyframes fan { from { translate: 0 0; scale: .3; opacity: 0 } }
 td output { display: block; font-size: 13px; line-height: 1.3; color: var(--muted) } td output.calc { font-size: 1.05rem; font-weight: 650; color: var(--ink) }
 tfoot th, tfoot td { font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; padding-block: 12px; border-top: 1px solid var(--rule-strong) } tfoot tr > :first-child { font-size: 1.05rem }
 tfoot td.win { color: var(--accent) }

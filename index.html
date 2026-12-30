@@ -24,7 +24,7 @@
       <nav class="tabs" id="tabs"></nav>
       <div id="info" hidden></div>
       <div id="sheet">
-      <div class="wrap"><table><thead id="head"></thead><tbody id="body"></tbody><tfoot id="foot"></tfoot></table></div>
+      <div class="wrap"><div class="who"><button id="edit" type="button"></button><button id="add" type="button"></button></div><table><thead id="head"></thead><tbody id="body"></tbody><tfoot id="foot"></tfoot></table></div>
       <div class="tools">
         <label class="check"><input type="checkbox" id="live"><span data-t="live"></span></label>
         <button id="copy" type="button" data-t="copy"></button><button id="reset" type="button" data-t="round"></button>
@@ -36,7 +36,7 @@
   </main>
   <footer class="foot" data-t="stored"></footer>
 </div>
-<dialog id="new" aria-labelledby="newt"><form id="newf"><h2 id="newt" data-t="newp"></h2><div class="pick" id="pick" role="group" data-a="color"></div><input id="newname" maxlength="20" autocomplete="off" data-p="name" data-a="newname"><div class="tools"><button type="button" id="newno" data-t="cancel"></button><button class="main" data-t="add"></button></div></form></dialog>
+<dialog id="ring" data-a="color"></dialog>
 <div id="show" role="dialog" aria-modal="true" data-a="ceremony" hidden>
   <svg class="back" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs><radialGradient id="cave" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#2f8580"/><stop offset=".55" stop-color="#144a52"/><stop offset="1" stop-color="#071d22"/></radialGradient></defs>

@@ -29,7 +29,7 @@ const METAL = { 1: ['#ffd76a', '#a86f0d'], 2: ['#e6ebef', '#7c8892'], 3: ['#e9a2
 const GAMES = [{
   id: 'wyrmspan', old: 'na-kridlech-draku', max: 5, start: 4,
   name: { cs: 'Na křídlech draků', en: 'Wyrmspan' }, about: { cs: 'Wyrmspan · 1–5 hráčů', en: '1–5 players' },
-  help: { cs: 'Do políčka jde psát i součet, třeba 6+3+4. Klepnutí na draka mu změní barvu, podržením přesuneš celý sloupec.', en: 'You can type a sum into any box, such as 6+3+4. Tap a dragon to change its colour, hold it to move the whole column.' },
+  help: { cs: 'Do políčka jde psát i součet, třeba 6+3+4. Klepnutím na draka mu vybereš barvu, podržením přesuneš celý sloupec.', en: 'You can type a sum into any box, such as 6+3+4. Tap a dragon to pick its colour, hold it to move the whole column.' },
   scene: dragonScene,
   theme: { '--bg': '#0b2a31', '--surface': '#123a42', '--ink': '#f6f1e2', '--muted': '#a9c4c2', '--rule': '#1f515a', '--rule-strong': '#3a727a', '--accent': '#f5c65a', '--on-accent': '#1d1a10', '--field': '#0a252b' },
   rows: [
